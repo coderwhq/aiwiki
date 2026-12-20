@@ -4,6 +4,7 @@
   import { Keyboard, Maximize, Menu, Minimize, Moon, PanelLeft, Search, Sun, X } from '@lucide/svelte';
   import { lessons } from '../../lib/lessons';
   import Classroom from '../../lib/Classroom.svelte';
+  import ChatLesson from '../../lib/ChatLesson.svelte';
   import '@fontsource-variable/noto-sans-mono/standard.css';
   import '../../app.css';
   import type { PageProps } from './$types';
@@ -26,7 +27,7 @@
   let results = $derived(lessons.filter((item) =>
     `${item.name} ${item.english} ${item.group} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase())
   ));
-  let classroom = $state<Classroom>();
+  let classroom = $state<Classroom | ChatLesson>();
 
   onMount(() => { light = document.documentElement.dataset.theme === 'light'; });
 
@@ -109,7 +110,11 @@
   </header>
   {#if drawer}<button class="shade" aria-label="关闭目录" onclick={() => drawer = false}></button>{/if}
   {#key lesson.id}
-    <Classroom bind:this={classroom} {lesson} {focus} closeDrawer={() => drawer = false} />
+    {#if 'experiment' in lesson}
+      <ChatLesson bind:this={classroom} {lesson} {focus} closeDrawer={() => drawer = false} />
+    {:else}
+      <Classroom bind:this={classroom} {lesson} {focus} closeDrawer={() => drawer = false} />
+    {/if}
   {/key}
 </div>
 

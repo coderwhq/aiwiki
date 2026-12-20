@@ -12,6 +12,7 @@
   --active: #112c58;
   --blue: #68aaff;
   --accent: #88a1ff;
+  --violet: #bc9ffd;
   --mint: #47e4bd;
   --tip: #ffc456;
   --primary: #104bc1;
@@ -43,6 +44,7 @@
   --active: #e1edff;
   --blue: #0e62cd;
   --accent: #475fca;
+  --violet: #7344ce;
   --mint: #008260;
   --tip: #ad5e00;
 }
@@ -81,9 +83,9 @@ kbd { margin-left: auto; padding: 0 6px; font-family: inherit; font-size: 12px; 
 .directory { grid-area: nav; }
 .topics { padding: 0 11px 8px; overflow-y: auto; }
 .topics h3 { color: var(--muted); font-size: 12px; padding: 16px 8px 6px; letter-spacing: .08em; }
-.topic { min-height: 51px; padding: 5px 10px; font-size: 15px; font-weight: 660; line-height: 1.35; gap: 12px; border: 1px solid transparent; border-bottom-color: var(--line); }
+.topic { min-height: 49px; padding: 5px 8px; font-size: clamp(13px, 1.03vw, 15px); font-weight: 660; line-height: 1.35; gap: 7px; border: 1px solid transparent; border-bottom-color: var(--line); }
 .topic::before { content: ''; width: 8px; height: 8px; border: 2px solid var(--frame); border-radius: 50%; }
-.topic small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+.topics small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
 .topic svg { margin-left: auto; }
 .topic:hover, .topics button:hover, button.trace-row:hover, .dialog-content a:hover { background: var(--active); }
 .topic[aria-current] { border-color: var(--blue); background: var(--active); color: var(--bright); }
@@ -91,10 +93,14 @@ kbd { margin-left: auto; padding: 0 6px; font-family: inherit; font-size: 12px; 
 .topics ol { list-style: none; padding: 7px 0 7px 14px; border-bottom: 1px solid var(--line); }
 .topics li { position: relative; }
 .topics li:not(:last-child)::before { content: ''; position: absolute; height: 100%; top: 50%; left: 11px; border-left: 1px dashed var(--frame); }
-.topics li button { position: relative; width: 100%; height: clamp(29px, 4.2vh, 39px); gap: 11px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.topics li button { position: relative; width: 100%; min-height: clamp(29px, 4.2vh, 39px); gap: 11px; color: var(--muted); font-size: 13px; font-weight: 600; text-align: left; }
+.topics li button div { padding-block: 3px; }
 .topics li span { margin-left: 1px; font-size: 12px; width: 21px; height: 21px; border-radius: 50%; background: var(--line); display: grid; place-items: center; }
 .topics li [aria-current] { color: var(--bright); }
-.topics li [aria-current] span { background: var(--primary); box-shadow: 0 0 0 2px var(--frame); color: white; }
+.topics li [aria-current] span { position: relative; background: var(--primary); color: white; }
+.topics li [aria-current] span::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: conic-gradient(var(--blue) var(--angle),var(--line) var(--angle)); mask: radial-gradient(transparent 56%, black 60%); }
+.topics li.done span { background: var(--mint); color: var(--page); }
+.topics li.done::before { border-color: var(--mint); }
 .stage { grid-area: stage; position: relative; overflow: hidden; isolation: isolate; display: grid; place-items: center; background-image: repeating-linear-gradient(30deg, transparent 0 39px, var(--grid) 39.5px 40.5px, transparent 41px), repeating-linear-gradient(-30deg, transparent 0 39px, var(--grid) 39.5px 40.5px, transparent 41px); }
 .views { position: absolute; top: 12px; left: 13px; z-index: 1; }
 .views h2 { color: var(--muted); font-size: 14px; }
@@ -160,6 +166,10 @@ dialog input { flex: 1; min-width: 0; background: none; outline: none; border: n
   .course-title span { display: none; }
   .trace-row { font-size: 12px; }
   .trace-row span { padding-inline: 5px; }
+}
+@media (max-width: 1240px) {
+  .topic { padding-inline: 5px; gap: 5px; font-size: 13px; }
+  .course-title span { display: none; }
 }
 @media (max-width: 1000px) {
   .desktop, .directory { display: none; }

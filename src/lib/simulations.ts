@@ -1,4 +1,4 @@
-import { lessons, type Lesson } from './lessons';
+import { labs, type Lab } from './lessons';
 
 function step(title: string, input: string, operation: string, output: string, text: string, detail: string | string[]) {
   return { title, input, operation, output, text, details: Array.isArray(detail) ? detail : [detail] };
@@ -37,7 +37,7 @@ function network(input: number[]) {
     id: 'network' as const, diagram: '网络结构', layers: [input, first, second, probabilities], raw, scores, weights, bias, classes,
     steps: [
       step('输入特征', '红色度、圆润度、光滑度', 'x ∈ [0, 1]³', vector(input), '这个网络根据三个特征区分苹果和橙子。每个输入节点接收一个介于 0 和 1 之间的数。',
-        input.map((value, index) => `x${suffix[index]} = ${number(value)}  ${lessons[0].controls[index].label}`)),
+        input.map((value, index) => `x${suffix[index]} = ${number(value)}  ${labs.network.controls[index].label}`)),
       step('加权求和', '输入层 → 隐藏层 1', 'z₁ = W₁x + b₁', vector(raw), '每个神经元取权重矩阵中的一行，与输入向量做点积，再加上自己的偏置。',
         raw.map((value, index) => `z₁${suffix[index]} = [${weights[0][index].join(', ')}] · x\n    + (${bias[index]}) = ${number(value)}`)),
       step('非线性激活', '隐藏层 1', 'h₁ = ReLU(z₁)', vector(first), 'ReLU 保留正数，把负数变为零。非线性激活让多层网络能学习更复杂的分类边界。',
@@ -71,7 +71,7 @@ function gradient([start, rate]: number[]) {
 }
 
 const dictionary = ['喜欢', '人工', '智能', '语言', '模型', '写诗', '机器', '学习', '有趣'];
-const sentences = lessons[2].controls[0].options;
+const sentences = labs.tokens.controls[0].options;
 const characters = [...new Set(sentences.join(''))];
 
 function tokenize([sentenceIndex, mode]: number[]) {
@@ -98,7 +98,7 @@ function tokenize([sentenceIndex, mode]: number[]) {
 
 function embedding([left, right]: number[]) {
   const coordinates = [[2, 3], [-3, 1], [1, -3], [1, 3], [-3, 2], [2, -2]];
-  const words = lessons[3].controls.flatMap((control) => control.options);
+  const words = labs.embedding.controls.flatMap((control) => control.options);
   const pair = [left, right + 3];
   const [first, second] = pair.map((index) => coordinates[index]);
   const product = dot(first, second);
@@ -117,7 +117,7 @@ function embedding([left, right]: number[]) {
 }
 
 function attention([query, temperature]: number[]) {
-  const words = lessons[4].controls[0].options;
+  const words = labs.attention.controls[0].options;
   const scores = [[2, 1, 0], [2, 0, 1], [0, 2, 1]][query];
   const values = [0.2, 0.9, 0.5];
   const weights = softmax(scores.map((score) => score / temperature));
@@ -151,7 +151,7 @@ function retrieve([query, threshold]: number[]) {
   };
 }
 
-export function simulate(id: Lesson['id'], values: number[]) {
+export function simulate(id: Lab['id'], values: number[]) {
   return { network, gradient, tokens: tokenize, embedding, attention, rag: retrieve }[id](values);
 }
 

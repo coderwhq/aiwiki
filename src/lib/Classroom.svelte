@@ -1,12 +1,13 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
-  import { ChevronDown, ChevronLeft, ChevronRight, Layers, Pause, Play, RotateCcw, SlidersHorizontal, Table2, X } from '@lucide/svelte';
-  import { groups, lessons, type Lesson } from './lessons';
+  import { ChevronLeft, ChevronRight, Layers, Pause, Play, RotateCcw, SlidersHorizontal, Table2 } from '@lucide/svelte';
+  import type { Lab } from './lessons';
+  import Directory from './Directory.svelte';
   import { frameIndex, simulate } from './simulations';
   import Diagram from './Diagram.svelte';
 
-  let { lesson, focus, closeDrawer }: { lesson: Lesson; focus: boolean; closeDrawer: () => void } = $props();
+  let { lesson, focus, closeDrawer }: { lesson: Lab; focus: boolean; closeDrawer: () => void } = $props();
   const defaults = untrack(() => lesson.controls.map((control) => Number(control.initial)));
   let values = $state([...defaults]);
   let demo = $derived(simulate(lesson.id, values));
@@ -65,32 +66,7 @@
 </script>
 
 <main class="workspace">
-  <nav class="panel directory" aria-label="知识目录">
-    <div class="bar"><h2>知识目录</h2><button class="control mobile" aria-label="收起知识目录" onclick={closeDrawer}><X size={17} /></button></div>
-    <div class="topics">
-      {#each groups as group}
-        <h3>{group}</h3>
-        {#each lessons.filter((item) => item.group === group) as item}
-          {const active = $derived(item.id === lesson.id)}
-          <a class="topic" href={item.path} aria-current={active ? 'page' : undefined} onclick={closeDrawer}>
-            <span>{item.name}<small>{item.english}</small></span>
-            {#if active}<ChevronDown size={16}/>{:else}<ChevronRight size={16}/>{/if}
-          </a>
-          {#if active}
-            <ol>
-              {#each demo.steps as entry, index}
-                <li>
-                  <button aria-current={index === step ? 'step' : undefined} onclick={() => seek(index)}>
-                    <span>{index + 1}</span>{entry.title}
-                  </button>
-                </li>
-              {/each}
-            </ol>
-          {/if}
-        {/each}
-      {/each}
-    </div>
-  </nav>
+  <Directory {lesson} steps={demo.steps} {step} {progress} {seek} {closeDrawer}/>
 
   <section class="panel stage" aria-label="计算演示">
     <div class="views">
