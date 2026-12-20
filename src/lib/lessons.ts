@@ -1,20 +1,8 @@
-const conversations = [
-  {
-    id: 'chat', path: '/', group: '和 AI 聊天', name: 'AI 怎么回答我的问题？', english: '大语言模型 · LLM',
-    description: '从一条聊天消息出发，看大语言模型怎么拆分问题、利用上下文、预测下一块文字，再把回答逐段发回屏幕。',
-    experiment: '换个天气', options: ['下雨天', '大晴天', '下雪天']
-  },
-  {
-    id: 'history', path: '/context', group: '和 AI 聊天', name: '它怎么记得上一句？', english: '对话上下文 · Context',
-    description: '同样问「它叫什么？」，试试带上和不带上聊天记录，看看 AI 能看到哪些线索。',
-    experiment: '发送哪些消息', options: ['带上前文', '只发这句']
-  },
-  {
-    id: 'sampling', path: '/sampling', group: '和 AI 聊天', name: '为什么每次答案不同？', english: '随机采样 · Sampling',
-    description: '让 AI 给小猫起名字，比较按概率抽取和总选最高分会得到什么结果。',
-    experiment: '怎么选第一个词', options: ['按概率抽取', '总选最高分']
-  }
-] as const;
+import { chat } from './dialogue';
+import { history, sampling } from './stories/conversation';
+import { control, skydive, stream } from './stories/skydive';
+
+const stories = [chat, history, sampling, skydive, stream, control] as const;
 
 export const labs = {
   network: {
@@ -68,7 +56,7 @@ export const labs = {
   }
 } as const;
 
-export type Conversation = (typeof conversations)[number];
+export type StoryId = (typeof stories)[number]['id'];
 export type Lab = (typeof labs)[keyof typeof labs];
-export const lessons = [...conversations, labs.tokens, labs.embedding, labs.attention, labs.rag, labs.network, labs.gradient];
+export const lessons = [...stories, labs.tokens, labs.embedding, labs.attention, labs.rag, labs.network, labs.gradient];
 export const groups = [...new Set(lessons.map((lesson) => lesson.group))];

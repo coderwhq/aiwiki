@@ -1,20 +1,33 @@
 <script lang="ts">
   import { Check, ChevronDown, ChevronRight, X } from '@lucide/svelte';
-  import { groups, lessons, type Conversation, type Lab } from './lessons';
+  import { onMount } from 'svelte';
+  import { groups, lessons } from './lessons';
 
   let { lesson, steps, step, progress, seek, closeDrawer }: {
-    lesson: Conversation | Lab;
+    lesson: { id: string };
     steps: { title: string; hint?: string }[];
     step: number;
     progress: number;
     seek: (index: number) => void;
     closeDrawer: () => void;
   } = $props();
+  let topics: HTMLDivElement;
+
+  onMount(() => {
+    const observer = new ResizeObserver(() => {
+      const outline = topics.querySelector('ol');
+      if (outline && outline.getBoundingClientRect().bottom > topics.getBoundingClientRect().bottom) {
+        topics.scrollTop += outline.getBoundingClientRect().top - topics.getBoundingClientRect().top - 96;
+      }
+    });
+    observer.observe(topics);
+    return () => observer.disconnect();
+  });
 </script>
 
 <nav class="panel directory" aria-label="知识目录">
   <div class="bar"><h2>知识目录</h2><button class="control mobile" aria-label="收起知识目录" onclick={closeDrawer}><X size={17} /></button></div>
-  <div class="topics">
+  <div class="topics" bind:this={topics}>
     {#each groups as group}
       <h3>{group}</h3>
       {#each lessons.filter((item) => item.group === group) as item}

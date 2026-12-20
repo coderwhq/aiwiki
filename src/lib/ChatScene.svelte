@@ -1,8 +1,13 @@
 <script lang="ts">
   import Devices from './Devices.svelte';
-  import { clamp, type Dialogue, type Moment } from './dialogue';
+  import { Layers, MessagesSquare } from '@lucide/svelte';
+  import { dialogue, playback } from './dialogue';
+  import { ease, type SceneProps } from './timeline';
 
-  let { story, moment }: { story: Dialogue; moment: Moment } = $props();
+  let { frame, option }: SceneProps = $props();
+  let chat = $state(false);
+  let story = $derived(dialogue(option));
+  let moment = $derived(playback(story, frame));
   const blue = 'var(--blue)';
   const violet = 'var(--violet)';
   const green = 'var(--mint)';
@@ -18,10 +23,6 @@
     [[648, 282, 1.38], overview, overview],
     [overview, closeup, overview]
   ];
-  function ease(value: number) {
-    const unit = clamp(value);
-    return unit * unit * (3 - 2 * unit);
-  }
   function camera(step: number, progress: number) {
     if (step < 0) return overview;
     const [start, middle, end] = framing[step];
@@ -70,7 +71,19 @@
   </g>
 {/snippet}
 
-<svg class={['world', {idle: step < 0}]} viewBox="0 0 960 540" role="img" aria-label={`${story.question} ${story.steps[step]?.title ?? '从提问到回答'} ${moment.response}`}>
+<div class="views">
+  <button class="control" aria-pressed={!chat} onclick={() => chat = false}><Layers size={14}/>流程动画</button>
+  <button class="control" aria-pressed={chat} onclick={() => chat = true}><MessagesSquare size={14}/>聊天窗口</button>
+</div>
+{#if chat}
+  <div class="messages">
+    <div class="outgoing">{moment.typed}<span class={{cursor: step === 0 && moment.typed !== story.question}}></span></div>
+    {#if step >= 1}
+      <div class="incoming"><img src="/mark.svg" alt="AI"/>{moment.response}<span class={{cursor: step < 5}}></span></div>
+    {/if}
+  </div>
+{:else}
+<svg class={['world', {idle: step < 0}]} viewBox="0 0 960 540" role="img" aria-label={`${story.question} ${moment.response}`}>
   <defs>
     <pattern id="ground" width="100" height="50" patternUnits="userSpaceOnUse">
       <path d="M0 0 100 50M0 50 100 0" stroke="var(--grid)" stroke-width="1.3"/>
@@ -114,10 +127,6 @@
     {#if step < 1 || step >= 4}
       <g opacity={step === 0 ? 1 - outgoing : step === 4 ? ease(fraction * 8) : 1}>
         <path d="M146 143 115 215" stroke={blue} stroke-width="2" stroke-dasharray="4 5"/>
-        {#if story.history && step <= 0}
-          <text x="179" y="83" fill="var(--muted)" font-size="18">{story.history}</text>
-          {#if !story.included}<path d="M95 76H265" stroke="var(--muted)" stroke-width="2"/>{/if}
-        {/if}
         <g class="question">{@render bubble(177, 120, moment.typed, blue, 272, 52)}</g>
         {#if step === 0 && moment.typed.length < story.question.length}
           <path d={`M${181 + moment.typed.length * 10} 108v24`} stroke={blue} stroke-width="2"/>
@@ -222,11 +231,19 @@
     {/if}
   </g>
 </svg>
+{/if}
 
 <style>
+  .messages { width: min(540px, 88%); font-size: clamp(16px, 1.2vw, 21px); color: var(--bright); }
+  .messages > div { width: fit-content; padding: 13px 18px; border-radius: 14px; margin-block: 16px; }
+  .outgoing { margin-left: auto; background: var(--active); }
+  .incoming { display: flex; align-items: center; }
+  .incoming img { width: 27px; margin-right: 12px; }
+  .cursor { display: inline-block; width: 2px; height: 1em; background: var(--mint); vertical-align: middle; margin-left: 3px; }
   .world { position: absolute; inset: 0; height: 100%; width: 100%; overflow: visible; font-size: 20px; font-weight: 650; text-anchor: middle; }
   .labels { font-size: 23px; font-weight: 720; }
   @media (max-width: 700px) {
+    .messages > div { padding: 6px 10px; margin-block: 6px; }
     .labels, .question { font-size: 27px; }
     .idle text { font-size: 25px; }
   }
